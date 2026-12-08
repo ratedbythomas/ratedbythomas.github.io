@@ -3,7 +3,10 @@
     "zest": Object.freeze({ "2025": 16, "2026": 7 }),
     "bar-cham": Object.freeze({ "2025": 53, "2026": 71 }),
     "danico": Object.freeze({ "2026": 26 }),
-    "panda-and-sons": Object.freeze({ "2026": 72 })
+    "panda-and-sons": Object.freeze({ "2026": 72 }),
+    "satans-whiskers": Object.freeze({ "2022": 23, "2023": 28, "2024": 29, "2025": 21, "2026": 29 }),
+    "a-bar-with-shapes-for-a-name": Object.freeze({ "2022": 37, "2023": 35, "2024": 61, "2025": 73 }),
+    "waltz": Object.freeze({ "2026": 32 })
   });
   const years = Object.values(worlds50BestHistory).flatMap(history => Object.keys(history).map(Number));
   const latestYear = Math.max(...years);

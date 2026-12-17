@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /Da-Nang-bars-update/
+Sitemap: https://ratedbythomas.com/sitemap.xml

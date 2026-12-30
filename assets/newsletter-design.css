@@ -1,0 +1,56 @@
+/* Newsletter-only layout refinements, shared by Home and About. */
+#locations:has(+ .newsletter) { padding-bottom: 0; }
+#locations + .newsletter { border-top: 0; }
+.about-page:has(+ .newsletter) { padding-bottom: 24px; }
+.about-page:has(+ .newsletter) .about-contact { padding-bottom: 0; margin-bottom: 0; }
+
+.newsletter {
+  padding-top: 30px;
+  padding-bottom: 30px;
+  text-align: center;
+}
+.newsletter .formkit-form[data-uid="e23b220add"] {
+  margin: 0 auto !important;
+}
+.newsletter .formkit-form[data-uid="e23b220add"] .formkit-header,
+.newsletter .formkit-form[data-uid="e23b220add"] .formkit-subheader,
+.newsletter .formkit-form[data-uid="e23b220add"] .formkit-guarantee {
+  text-align: center !important;
+}
+.newsletter .formkit-header { margin-bottom: 12px !important; }
+.newsletter .formkit-header h2 .star { font-family: inherit; }
+.newsletter .formkit-subheader { margin: 12px 0 !important; }
+.newsletter .formkit-subheader p { margin: 0; }
+.newsletter .formkit-fields { gap: 12px; margin: 18px 0 12px !important; }
+.newsletter .formkit-input,
+.newsletter .formkit-submit {
+  box-sizing: border-box !important;
+  height: 48px !important;
+  min-height: 48px !important;
+}
+.newsletter .formkit-input {
+  width: 100%;
+  border: 1px solid var(--line) !important;
+  padding: 10px 14px !important;
+}
+.newsletter .formkit-input:focus {
+  border-color: #947ac1 !important;
+  outline: 2px solid var(--lavender) !important;
+  outline-offset: 2px !important;
+}
+.newsletter .formkit-submit {
+  background-color: var(--lavender) !important;
+  color: var(--ink) !important;
+  padding: 10px 18px !important;
+  transition: background-color 150ms ease;
+}
+.newsletter .formkit-submit:hover { background-color: #a68acc !important; }
+.newsletter .formkit-guarantee { margin: 10px 0 14px !important; }
+.newsletter .newsletter-privacy { margin: 14px auto 0; max-width: 660px; }
+@media (max-width: 560px) {
+  .newsletter { padding-top: 26px; padding-bottom: 26px; }
+  .newsletter .formkit-fields { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newsletter .formkit-submit { transition: none; }
+}

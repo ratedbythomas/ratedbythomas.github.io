@@ -10,6 +10,13 @@
     if (!form) return;
     completed = true;
     status.textContent = '';
+    const heading = form.querySelector('.formkit-header h2');
+    if (heading?.textContent === 'Another Round?' && !heading.querySelector('.star')) {
+      const questionMark = document.createElement('span');
+      questionMark.className = 'star';
+      questionMark.textContent = '?';
+      heading.replaceChildren(document.createTextNode('Another Round'), questionMark);
+    }
     const smallPrint = form.querySelector('.formkit-guarantee p');
     const copy = "I won't spam you, pinky promise. Unsubscribe at any time.";
     if (smallPrint && smallPrint.textContent !== copy) smallPrint.textContent = copy;

@@ -54,3 +54,17 @@
 @media (prefers-reduced-motion: reduce) {
   .newsletter .formkit-submit { transition: none; }
 }
+
+/* Kit pads the label separately; align its text within the 48px button. */
+.newsletter .formkit-submit {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 18px !important;
+  font-family: var(--sans) !important;
+  line-height: 1.25 !important;
+}
+.newsletter .formkit-submit > span {
+  padding: 0 !important;
+  font: inherit !important;
+}

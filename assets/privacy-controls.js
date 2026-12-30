@@ -1,7 +1,6 @@
 (() => {
   // Enable separately after completing the Batch 15 checks in README.md.
   const analyticsReady = false;
-  const newsletterReady = false;
   const id = 'G-LCQLFZWYWK';
   const key = 'rbt-cookie-choice-v1';
   const lifetime = 183 * 86400000;
@@ -96,11 +95,23 @@
     if (trigger) panel.querySelector('h2').focus();
   }
 
-  function hideSettings() {
+  function hideSettings(event) {
+    const focusedControl = document.activeElement;
+    const focusWasInPanel = panel.contains(focusedControl);
+    const usedKeyboard = event?.type === 'keydown' || event?.detail === 0;
+
     panel.hidden = true;
     document.body.classList.remove('cookie-panel-open');
-    if (opener) opener.focus();
-    else if (panel.contains(document.activeElement)) document.querySelector('.skip')?.focus();
+    if (!focusWasInPanel) return;
+
+    if (usedKeyboard) {
+      const destination = opener?.isConnected ? opener : document.querySelector('main');
+      if (!destination) return;
+      if (!opener) destination.setAttribute('tabindex', '-1');
+      destination.focus({preventScroll: true});
+    } else {
+      focusedControl.blur();
+    }
   }
 
   function applyChoice() {
@@ -127,10 +138,10 @@
   });
   close.addEventListener('click', hideSettings);
   panel.addEventListener('keydown', event => {
-    if (event.key === 'Escape') hideSettings();
+    if (event.key === 'Escape') hideSettings(event);
   });
   panel.querySelectorAll('[data-choice]').forEach(button => {
-    button.addEventListener('click', () => {
+    button.addEventListener('click', event => {
       try {
         localStorage.setItem(key, JSON.stringify({value: button.dataset.choice, savedAt: Date.now()}));
       } catch {
@@ -139,7 +150,7 @@
         status.textContent = 'This browser could not save a preference. Analytics is off.';
         return;
       }
-      hideSettings();
+      hideSettings(event);
       applyChoice();
     });
   });
@@ -151,22 +162,15 @@
   });
   applyChoice();
 
-  const newsletter = document.querySelector('[data-newsletter]');
-  if (newsletterReady && newsletter) {
-    newsletter.hidden = false;
-    const template = newsletter.querySelector('template');
-    newsletter.querySelector('[data-load-newsletter]').addEventListener('click', () => {
-      const embed = template.content.querySelector('script');
-      const script = document.createElement('script');
-      script.async = true;
-      script.dataset.uid = embed.dataset.uid;
-      script.src = embed.getAttribute('src');
-      script.addEventListener('error', () => {
-        newsletter.querySelector('[data-newsletter-status]').textContent =
-          'The signup form could not load. Please refresh the page to try again.';
-      });
-      newsletter.querySelector('[data-newsletter-intro]').hidden = true;
-      template.replaceWith(script);
-    }, {once: true});
-  }
+  // Kit reports a completed form submission before double-opt-in confirmation.
+  // Never inspect its event detail, which can contain subscriber information.
+  document.addEventListener('ckjs:submission:complete', event => {
+    const form = event.target.closest?.('form[data-uid="e23b220add"]');
+    if (!form || !analyticsReady || !started || readChoice()?.value !== 'accept') return;
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('event', 'newsletter_signup', {
+      form_id: '10344809',
+      subscription_status: 'pending_confirmation'
+    });
+  });
 })();

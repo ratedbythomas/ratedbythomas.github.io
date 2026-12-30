@@ -10,7 +10,7 @@ World’s 50 Best optional metadata example (only after Thomas supplies the figu
 Run `python3 generate-sitemap.py` when canonical pages change. The sitemap intentionally
 omits lastmod dates, the error page and the legacy duplicate upload directory.
 
-The public contact address and both production switches are in `assets/privacy-controls.js`. Both switches start off. The
+The public contact address and Analytics activation switch are in `assets/privacy-controls-v2.js`. Analytics remains off. The homepage and About page load the published Kit form independently of Analytics consent. The
 Cookie Settings control works independently. Bump the script version in all pages
 when deploying changes to the switches. Update the privacy policy to reflect the
 enabled features and increment the consent storage key if disclosures or purposes change.
@@ -38,23 +38,18 @@ enabled features and increment the consent storage key if disclosures or purpose
 
 ### Newsletter
 
-Use a local preview for the end-to-end signup test. Set `newsletterReady` to true
-only in that preview, serve it over HTTP, decline analytics, and choose Open the
-signup form. If Kit limits allowed domains, use Kit's own preview to test delivery.
-Do not publish the enabled switch just to perform this test.
+The published Kit form e23b220add (10344809) is embedded on the homepage and About
+page. The subscription, reCAPTCHA, confirmation email and double opt-in process
+are handled by Kit. Keep the configured in-place success message and required
+provider branding. Do not enable creator recommendations. Test the embedded flow
+with an address you control and verify delivery, confirmation, dashboard status,
+unsubscribe, and any post-submit recommendations. Standalone Kit tests have been
+confirmed by Thomas. Embedded delivery testing remains a separate final check.
 
-In Kit → Grow → Landing Pages & Forms, open the existing form. In Settings check
-General, Incentive and Advanced for in-place success messaging, double opt-in,
-auto-confirm off, no subscriber data in redirect URLs and reCAPTCHA. Check account
-email tracking settings and Creator Network recommendations. The embed's public
-configuration cannot establish what appears after successful signup, what email
-tracking is enabled, or whether the plan mandates recommendations. Keep optional
-tracking off or gated separately before activation and retain required notices.
-
-Use a test address you control. Check the in-place message, pending subscriber,
-confirmation email (including spam), confirmed subscriber and unsubscribe. Record
-whether recommendations appear. Set `newsletterReady` to true only after these
-checks and the tracking audit pass. Keep the newsletter independent from analytics.
+The site listens for Kit's successful-submission event without reading its detail.
+It queues newsletter_signup only when Analytics is enabled and consent is accepted,
+with form_id and pending_confirmation status only. Kit is the source of confirmed
+subscriber counts. No button-click tracking or subscriber identifiers are sent.
 
 ### Search Console
 

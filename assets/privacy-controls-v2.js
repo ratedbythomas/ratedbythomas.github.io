@@ -1,12 +1,13 @@
 (() => {
-  // Enable separately after completing the Batch 15 checks in README.md.
-  const analyticsReady = false;
+  // Analytics loads only after a valid, saved acceptance.
+  const analyticsReady = true;
   const id = 'G-LCQLFZWYWK';
   const key = 'rbt-cookie-choice-v1';
   const lifetime = 183 * 86400000;
   const disableKey = 'ga-disable-' + id;
   const adsDenied = {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'};
   let started = false;
+  let tagState = 'off';
   let expiryTimer;
 
   document.querySelectorAll('[data-contact]').forEach(link => {
@@ -44,6 +45,7 @@
     const canonical = document.querySelector('link[rel="canonical"]')?.href;
     if (!canonical) return;
     started = true;
+    tagState = 'loading';
     window[disableKey] = false;
     window.dataLayer = window.dataLayer || [];
     function gtag() { window.dataLayer.push(arguments); }
@@ -62,6 +64,8 @@
     const tag = document.createElement('script');
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    tag.addEventListener('load', () => { tagState = 'loaded'; updateStatus(); });
+    tag.addEventListener('error', () => { tagState = 'blocked'; updateStatus(); });
     document.head.append(tag);
   }
 
@@ -85,13 +89,21 @@
   const close = panel.querySelector('[data-cookie-close]');
   let opener;
 
+  function updateStatus() {
+    const choice = readChoice()?.value;
+    status.textContent = choice ? 'Current choice: ' + (choice === 'accept' ? 'Accept' : 'Decline') + '.' : 'No choice saved.';
+    if (choice !== 'accept') status.textContent += ' Analytics collection is off.';
+    else if (tagState === 'loading') status.textContent += ' Google Analytics is loading.';
+    else if (tagState === 'loaded') status.textContent += ' Google Analytics tag loaded.';
+    else if (tagState === 'blocked') status.textContent += ' Google Analytics could not load. Your browser or network may be blocking it.';
+    else status.textContent += ' Analytics collection is off.';
+  }
+
   function showSettings(trigger) {
     opener = trigger;
     panel.hidden = false;
     document.body.classList.add('cookie-panel-open');
-    const choice = readChoice()?.value;
-    status.textContent = choice ? 'Current choice: ' + (choice === 'accept' ? 'Accept' : 'Decline') + '.' : 'No choice saved.';
-    if (!analyticsReady) status.textContent += ' Analytics collection is currently off.';
+    updateStatus();
     if (trigger) panel.querySelector('h2').focus();
   }
 
@@ -126,6 +138,7 @@
         return;
       }
     }
+    updateStatus();
     if (record) {
       expiryTimer = setTimeout(applyChoice, Math.min(2147483647, record.savedAt + lifetime - Date.now() + 10));
     } else {
